@@ -1,0 +1,12 @@
+{
+  "name": "vuelvena-saas",
+  "version": "1.1.0",
+  "description": "SaaS multi-negocio de recompra y recordatorios para peluquerías y estéticas",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}

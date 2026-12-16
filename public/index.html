@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VuelveYa — Recompra para Peluquerías y Estéticas</title>
+  <style>
+    :root {
+      --bg: #f7f7f9;
+      --card: #ffffff;
+      --text: #18181b;
+      --muted: #64748b;
+      --primary: #111827;
+      --accent: #16a34a;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+    .hidden { display: none !important; }
+    .container { max-width: 1080px; margin: 0 auto; }
+
+    /* Auth */
+    .auth-wrap { max-width: 420px; margin: 40px auto; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+    .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .auth-tabs button { flex: 1; background: #f1f5f9; color: #334155; }
+    .auth-tabs button.active { background: var(--primary); color: #fff; }
+    .error-msg { background: #fee2e2; color: #991b1b; padding: 9px 12px; border-radius: 8px; font-size: 0.85rem; margin-top: 10px; }
+    .demo-hint { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--muted); text-align: center; }
+    .btn-demo { background: #eef2ff; color: #1e3a8a; width: 100%; margin-top: 8px; }
+
+    /* Dashboard */
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 1.45rem; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .salon-pill { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px; font-size: 0.88rem; }
+    .btn-logout { background: #f1f5f9; color: #334155; padding: 6px 10px; font-size: 0.8rem; }
+
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .kpi span { font-size: 0.82rem; color: var(--muted); display: block; }
+    .kpi strong { font-size: 1.45rem; margin-top: 6px; display: block; }
+    .grid { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .card h2 { margin: 0 0 14px; font-size: 1.05rem; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-top: 10px; margin-bottom: 4px; }
+    input, select { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; }
+    button { cursor: pointer; border: none; border-radius: 8px; padding: 9px 13px; font-weight: 600; font-size: 0.86rem; }
+    .btn-primary { width: 100%; margin-top: 14px; background: var(--primary); color: #fff; padding: 11px; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filter-btn { background: #eef2ff; color: #1e293b; }
+    .filter-btn.active { background: var(--primary); color: #fff; }
+    .cliente-item { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; background: #fff; }
+    .cliente-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge { font-size: 0.75rem; font-weight: 700; padding: 4px 8px; border-radius: 999px; }
+    .badge.al_dia { background: #dcfce7; color: #166534; }
+    .badge.proximo { background: #fef3c7; color: #92400e; }
+    .badge.dormido { background: #fee2e2; color: #991b1b; }
+    .meta { font-size: 0.84rem; color: var(--muted); margin: 8px 0; }
+    .msg-box { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 10px; font-size: 0.84rem; color: #334155; margin: 10px 0; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-wa { background: var(--accent); color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; display: inline-block; }
+    .btn-visita { background: #e0f2fe; color: #0369a1; }
+    .btn-del { background: #fee2e2; color: #991b1b; margin-left: auto; }
+  </style>
+</head>
+<body>
+
+  <!-- VISTA DE ACCESO / REGISTRO -->
+  <div id="vista-auth" class="auth-wrap hidden">
+    <h1 style="margin-bottom:4px;">VuelveYa</h1>
+    <div class="subtitle" style="margin-bottom:16px;">Sistema de recompra para peluquerías, barberías y estéticas</div>
+
+    <div class="auth-tabs">
+      <button type="button" id="tab-login" class="active">Iniciar sesión</button>
+      <button type="button" id="tab-register">Crear cuenta</button>
+    </div>
+
+    <form id="form-auth">
+      <div id="grupo-salon" class="hidden">
+        <label for="auth-salon">Nombre de tu salón o estética</label>
+        <input id="auth-salon" placeholder="Ej. Studio Glamour" />
+      </div>
+
+      <label for="auth-email">Correo electrónico</label>
+      <input id="auth-email" type="email" required placeholder="dueno@tusalon.com" />
+
+      <label for="auth-password">Contraseña</label>
+      <input id="auth-password" type="password" required placeholder="Mínimo 6 caracteres" />
+
+      <div id="auth-error" class="error-msg hidden"></div>
+
+      <button class="btn-primary" type="submit" id="btn-auth-submit">Entrar a mi panel</button>
+    </form>
+
+    <div class="demo-hint">
+      ¿Quieres ver cómo funciona con datos cargados?
+      <button type="button" class="btn-demo" id="btn-demo-login">Entrar con cuenta Demo</button>
+    </div>
+  </div>
+
+  <!-- VISTA PRINCIPAL DEL SALÓN -->
+  <div id="vista-app" class="container hidden">
+    <header>
+      <div>
+        <h1 id="titulo-salon">VuelveYa</h1>
+        <div class="subtitle">Recordatorios de recompra y rescate de clientes</div>
+      </div>
+      <div class="salon-pill">
+        <span id="correo-salon" style="color:#475569;"></span>
+        <button class="btn-logout" id="btn-logout">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi"><span>Clientes registrados</span><strong id="kpi-total">0</strong></div>
+      <div class="kpi"><span>Próximos a recordar</span><strong id="kpi-proximos">0</strong></div>
+      <div class="kpi"><span>Clientes dormidos</span><strong id="kpi-dormidos">0</strong></div>
+      <div class="kpi"><span>Recompra registrada</span><strong id="kpi-ingresos">$0</strong></div>
+    </section>
+
+    <div class="grid">
+      <form class="card" id="form-cliente">
+        <h2>Registrar cliente / cita</h2>
+        <label for="nombre">Nombre del cliente</label>
+        <input id="nombre" required placeholder="Ej. Laura Martínez" />
+
+        <label for="telefono">WhatsApp (Colombia)</label>
+        <input id="telefono" required placeholder="Ej. 3124567890" />
+
+        <label for="servicio">Servicio realizado</label>
+        <input id="servicio" required placeholder="Ej. Keratina o Corte" />
+
+        <label for="valor_servicio">Valor del servicio (COP)</label>
+        <input id="valor_servicio" type="number" value="65000" min="1000" step="1000" />
+
+        <label for="frecuencia_dias">Cada cuántos días vuelve</label>
+        <select id="frecuencia_dias">
+          <option value="15">Cada 15 días (barbería / cejas / uñas)</option>
+          <option value="21" selected>Cada 21 días (corte / mantenimiento)</option>
+          <option value="30">Cada 30 días (color / facial / tratamientos)</option>
+          <option value="45">Cada 45 días</option>
+        </select>
+
+        <label for="ultima_visita">Fecha de última visita</label>
+        <input id="ultima_visita" type="date" required />
+
+        <button class="btn-primary" type="submit">Guardar cliente</button>
+      </form>
+
+      <div class="card">
+        <div class="filters">
+          <button class="filter-btn active" data-filtro="todos">Todos</button>
+          <button class="filter-btn" data-filtro="proximo">Recordar esta semana</button>
+          <button class="filter-btn" data-filtro="dormido">Dormidos</button>
+          <button class="filter-btn" data-filtro="al_dia">Al día</button>
+        </div>
+        <div id="lista-clientes"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let modoAuth = 'login';
+    let filtroActual = 'todos';
+    document.getElementById('ultima_visita').value = new Date().toISOString().split('T')[0];
+
+    const formatoCOP = (n) => new Intl.NumberFormat('es-CO', {
+      style: 'currency',
+      currency: 'COP',
+      maximumFractionDigits: 0
+    }).format(n || 0);
+
+    function mostrarErrorAuth(msg) {
+      const el = document.getElementById('auth-error');
+      if (!msg) {
+        el.classList.add('hidden');
+        el.textContent = '';
+        return;
+      }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function cambiarTabAuth(modo) {
+      modoAuth = modo;
+      mostrarErrorAuth('');
+      document.getElementById('tab-login').classList.toggle('active', modo === 'login');
+      document.getElementById('tab-register').classList.toggle('active', modo === 'register');
+      document.getElementById('grupo-salon').classList.toggle('hidden', modo === 'login');
+      document.getElementById('auth-salon').required = modo === 'register';
+      document.getElementById('btn-auth-submit').textContent =
+        modo === 'login' ? 'Entrar a mi panel' : 'Registrar mi negocio';
+    }
+
+    document.getElementById('tab-login').addEventListener('click', () => cambiarTabAuth('login'));
+    document.getElementById('tab-register').addEventListener('click', () => cambiarTabAuth('register'));
+
+    async function verificarSesion() {
+      const res = await fetch('/api/auth/me');
+      if (!res.ok) {
+        document.getElementById('vista-auth').classList.remove('hidden');
+        document.getElementById('vista-app').classList.add('hidden');
+        return;
+      }
+      const { salon } = await res.json();
+      abrirPanelSalon(salon);
+    }
+
+    function abrirPanelSalon(salon) {
+      document.getElementById('titulo-salon').textContent = salon.nombre_salon;
+      document.getElementById('correo-salon').textContent = salon.email;
+      document.getElementById('vista-auth').classList.add('hidden');
+      document.getElementById('vista-app').classList.remove('hidden');
+      cargarDatos();
+    }
+
+    document.getElementById('form-auth').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      mostrarErrorAuth('');
+
+      const endpoint = modoAuth === 'login' ? '/api/auth/login' : '/api/auth/register';
+      const payload = {
+        nombre_salon: document.getElementById('auth-salon').value,
+        email: document.getElementById('auth-email').value,
+        password: document.getElementById('auth-password').value
+      };
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        mostrarErrorAuth(data.error || 'No se pudo iniciar sesión.');
+        return;
+      }
+
+      e.target.reset();
+      abrirPanelSalon(data.salon);
+    });
+
+    document.getElementById('btn-demo-login').addEventListener('click', async () => {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'demo@vuelvena.co', password: 'demo1234' })
+      });
+      const data = await res.json();
+      if (res.ok) abrirPanelSalon(data.salon);
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      document.getElementById('vista-app').classList.add('hidden');
+      document.getElementById('vista-auth').classList.remove('hidden');
+    });
+
+    async function cargarDatos() {
+      const res = await fetch(`/api/clientes?filtro=${filtroActual}`);
+      if (res.status === 401) {
+        verificarSesion();
+        return;
+      }
+      const data = await res.json();
+
+      document.getElementById('kpi-total').textContent = data.resumen.totalClientes;
+      document.getElementById('kpi-proximos').textContent = data.resumen.proximosARecordar;
+      document.getElementById('kpi-dormidos').textContent = data.resumen.dormidos;
+      document.getElementById('kpi-ingresos').textContent = formatoCOP(data.resumen.ingresosRecuperados);
+
+      const cont = document.getElementById('lista-clientes');
+      if (!data.clientes.length) {
+        cont.innerHTML = '<p style="color:#64748b;">Aún no tienes clientes en esta vista. Agrega el primero a la izquierda.</p>';
+        return;
+      }
+
+      cont.innerHTML = data.clientes.map((c) => `
+        <div class="cliente-item">
+          <div class="cliente-top">
+            <strong>${c.nombre} · <span style="font-weight:500;color:#475569;">${c.servicio}</span></strong>
+            <span class="badge ${c.estado}">${c.etiquetaEstado}</span>
+          </div>
+          <div class="meta">
+            Tel: ${c.telefono} · Última cita: ${c.ultima_visita} · Próxima sugerida: ${c.proximaFecha} · Valor: ${formatoCOP(c.valor_servicio)}
+          </div>
+          <div class="msg-box">${c.mensaje}</div>
+          <div class="actions">
+            <a class="btn-wa" href="${c.waLink}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+            <button class="btn-visita" onclick="registrarVisita(${c.id}, ${c.valor_servicio})">+ Nueva visita hoy</button>
+            <button class="btn-del" onclick="eliminarCliente(${c.id})">Eliminar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('form-cliente').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        nombre: document.getElementById('nombre').value,
+        telefono: document.getElementById('telefono').value,
+        servicio: document.getElementById('servicio').value,
+        valor_servicio: document.getElementById('valor_servicio').value,
+        frecuencia_dias: document.getElementById('frecuencia_dias').value,
+        ultima_visita: document.getElementById('ultima_visita').value
+      };
+
+      const res = await fetch('/api/clientes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.status === 401) return verificarSesion();
+
+      e.target.reset();
+      document.getElementById('ultima_visita').value = new Date().toISOString().split('T')[0];
+      cargarDatos();
+    });
+
+    async function registrarVisita(id, valorServicio) {
+      await fetch(`/api/clientes/${id}/visita`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ valor_servicio: valorServicio })
+      });
+      cargarDatos();
+    }
+
+    async function eliminarCliente(id) {
+      await fetch(`/api/clientes/${id}`, { method: 'DELETE' });
+      cargarDatos();
+    }
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        filtroActual = btn.dataset.filtro;
+        cargarDatos();
+      });
+    });
+
+    verificarSesion();
+  </script>
+</body>
+</html>
